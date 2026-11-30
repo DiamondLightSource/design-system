@@ -1,12 +1,24 @@
 {
   "name": "design-system",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
-  "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+  "build": {
+    "dockerfile": "Dockerfile",
+    "target": "developer",
+    "context": ".."
   },
-  "postCreateCommand": "corepack enable && corepack prepare pnpm@11.13.0 --activate && pnpm install",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // add in eternal history and other bash features
+    "ghcr.io/diamondlightsource/devcontainer-features/bash-config:1": {}
+  },
+  "runArgs": [
+    // Make sure SELinux does not disable with access to host filesystems like tmp
+    "--security-opt=label=disable",
+    // Allow TUN devices, needed for sandboxed network jails
+    "--device=/dev/net/tun"
+  ],
+  "postCreateCommand": "pnpm install",
   "containerEnv": {
-    "PNPM_HOME": "/home/node/.local/share/pnpm"
+    "PNPM_HOME": "/root/.local/share/pnpm"
   },
   "forwardPorts": [3000],
   "portsAttributes": {
@@ -22,6 +34,5 @@
         "esbenp.prettier-vscode"
       ]
     }
-  },
-  "remoteUser": "node"
+  }
 }
