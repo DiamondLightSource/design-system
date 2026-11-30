@@ -16,8 +16,18 @@
     // Allow TUN devices, needed for sandboxed network jails
     "--device=/dev/net/tun"
   ],
-  "postCreateCommand": "pnpm install",
+  // Host dirs must exist before they are bind-mounted
+  "initializeCommand": "mkdir -p ${localEnv:HOME}/.config/bash-config ${localEnv:HOME}/.config/terminal-config/cache",
+  // Persists logins across rebuilds (linked in by postCreate.sh)
+  "mounts": [
+    "source=${localEnv:HOME}/.config/terminal-config,target=/user-terminal-config,type=bind",
+    // claude-sandbox uv cache
+    "source=${localEnv:HOME}/.config/terminal-config/cache,target=/cache,type=bind"
+  ],
+  "postCreateCommand": "bash ${containerWorkspaceFolder}/.devcontainer/postCreate.sh",
+  // Set CLAUDE_SANDBOX=1 on the host to install claude-sandbox
   "containerEnv": {
+    "CLAUDE_SANDBOX": "${localEnv:CLAUDE_SANDBOX}",
     "PNPM_HOME": "/root/.local/share/pnpm"
   },
   "forwardPorts": [3000],
@@ -31,7 +41,8 @@
     "vscode": {
       "extensions": [
         "dbaeumer.vscode-eslint",
-        "esbenp.prettier-vscode"
+        "esbenp.prettier-vscode",
+        "diamondlightsource.claude-sandbox-vscode"
       ]
     }
   }

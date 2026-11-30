@@ -14,3 +14,6 @@ RUN npm install -g pnpm@10.34.9
 
 # Developer stage
 FROM base AS developer
+
+# uvx runs claude-sandbox install in postCreate.sh
+COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /uvx /usr/local/bin/
