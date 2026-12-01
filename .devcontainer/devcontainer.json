@@ -43,7 +43,12 @@
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
         "diamondlightsource.claude-sandbox-vscode"
-      ]
+      ],
+      // pnpm keeps its store in the repo here, and watching it exhausts inotify watchers
+      "settings": {
+        "files.watcherExclude": { "**/.pnpm-store/**": true },
+        "search.exclude": { "**/.pnpm-store": true }
+      }
     }
   }
 }
