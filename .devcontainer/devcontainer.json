@@ -1,12 +1,34 @@
 {
   "name": "design-system",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
-  "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+  "build": {
+    "dockerfile": "Dockerfile",
+    "target": "developer",
+    "context": ".."
   },
-  "postCreateCommand": "corepack enable && corepack prepare pnpm@11.13.0 --activate && pnpm install",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // add in eternal history and other bash features
+    "ghcr.io/diamondlightsource/devcontainer-features/bash-config:1": {}
+  },
+  "runArgs": [
+    // Make sure SELinux does not disable with access to host filesystems like tmp
+    "--security-opt=label=disable",
+    // Allow TUN devices, needed for sandboxed network jails
+    "--device=/dev/net/tun"
+  ],
+  // Host dirs must exist before they are bind-mounted
+  "initializeCommand": "mkdir -p ${localEnv:HOME}/.config/bash-config ${localEnv:HOME}/.config/terminal-config/cache",
+  // Persists logins across rebuilds (linked in by postCreate.sh)
+  "mounts": [
+    "source=${localEnv:HOME}/.config/terminal-config,target=/user-terminal-config,type=bind",
+    // claude-sandbox uv cache
+    "source=${localEnv:HOME}/.config/terminal-config/cache,target=/cache,type=bind"
+  ],
+  "postCreateCommand": "bash ${containerWorkspaceFolder}/.devcontainer/postCreate.sh",
+  // Set CLAUDE_SANDBOX=1 on the host to install claude-sandbox
   "containerEnv": {
-    "PNPM_HOME": "/home/node/.local/share/pnpm"
+    "CLAUDE_SANDBOX": "${localEnv:CLAUDE_SANDBOX}",
+    "PNPM_HOME": "/root/.local/share/pnpm"
   },
   "forwardPorts": [3000],
   "portsAttributes": {
@@ -19,9 +41,14 @@
     "vscode": {
       "extensions": [
         "dbaeumer.vscode-eslint",
-        "esbenp.prettier-vscode"
-      ]
+        "esbenp.prettier-vscode",
+        "diamondlightsource.claude-sandbox-vscode"
+      ],
+      // pnpm keeps its store in the repo here, and watching it exhausts inotify watchers
+      "settings": {
+        "files.watcherExclude": { "**/.pnpm-store/**": true },
+        "search.exclude": { "**/.pnpm-store": true }
+      }
     }
-  },
-  "remoteUser": "node"
+  }
 }

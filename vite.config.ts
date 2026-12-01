@@ -45,5 +45,7 @@ export default defineConfig({
   server: {
     host: true,
     port: 3000,
+    // In the devcontainer pnpm keeps its store in the repo, and watching it exhausts inotify watchers.
+    watch: { ignored: ["**/.pnpm-store/**"] },
   },
 });
